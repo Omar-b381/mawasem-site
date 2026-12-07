@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { routing } from "@/i18n/routing";
+import { getSiteSettings, getWhatsAppNumber } from "@/lib/supabase";
 
 // Self-hosted fonts (next/font/google cannot reach Google Fonts from this
 // environment, and self-hosting also avoids a render-blocking CDN request).
@@ -53,17 +54,35 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return locale === "ar"
-    ? {
-        title: "مواسم الخيرات | عسل طبيعي ومنتجات غذائية طبيعية",
-        description:
-          "مواسم الخيرات — منتجات غذائية طبيعية بمنهج علمي وفقاً للتحاليل المعملية بالمراكز المتخصصة.",
-      }
-    : {
-        title: "Mawasem El Khairat | Natural Honey & Natural Food Products",
-        description:
-          "Mawasem El Khairat — natural food products, following a scientific approach backed by laboratory analysis at specialized centers.",
-      };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? null;
+  const base =
+    locale === "ar"
+      ? {
+          title: "مواسم الخيرات | عسل طبيعي ومنتجات غذائية طبيعية",
+          description:
+            "مواسم الخيرات — منتجات غذائية طبيعية بمنهج علمي وفقاً للتحاليل المعملية بالمراكز المتخصصة.",
+        }
+      : {
+          title: "Mawasem El Khairat | Natural Honey & Natural Food Products",
+          description:
+            "Mawasem El Khairat — natural food products, following a scientific approach backed by laboratory analysis at specialized centers.",
+        };
+  if (siteUrl === null) return base;
+  return {
+    ...base,
+    metadataBase: new URL(siteUrl),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { ar: "/ar", en: "/en" },
+    },
+    openGraph: {
+      ...base,
+      url: `/${locale}`,
+      siteName: locale === "ar" ? "مواسم الخيرات" : "Mawasem El Khairat",
+      locale: locale === "ar" ? "ar_EG" : "en_US",
+      type: "website",
+    },
+  };
 }
 
 export default async function LocaleLayout({
@@ -79,6 +98,14 @@ export default async function LocaleLayout({
   }
   const messages = await getMessages();
   const dir = locale === "ar" ? "rtl" : "ltr";
+  // WhatsApp number from site_settings; if the DB is unreachable the
+  // header/footer simply hide the WhatsApp button instead of failing.
+  let whatsappNumber: string | null = null;
+  try {
+    whatsappNumber = getWhatsAppNumber(await getSiteSettings());
+  } catch {
+    whatsappNumber = null;
+  }
 
   return (
     <html lang={locale} dir={dir}>
@@ -86,9 +113,9 @@ export default async function LocaleLayout({
         className={`${cairo.variable} ${tajawal.variable} antialiased min-h-dvh flex flex-col`}
       >
         <NextIntlClientProvider messages={messages}>
-          <Header locale={locale} />
+          <Header locale={locale} whatsappNumber={whatsappNumber} />
           <main className="flex-1">{children}</main>
-          <Footer />
+          <Footer locale={locale} whatsappNumber={whatsappNumber} />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -38,6 +38,24 @@ npm run dev                  # http://localhost:3000 → يعيد التوجيه
 3. ارفع صور المنتج إلى bucket `product-images` وأضف صفوفها في `product_images` (صورة رئيسية `is_primary=true`).
 4. لا حاجة لإعادة النشر — الصفحات تقرأ من قاعدة البيانات.
 
+## رفع صور المنتجات
+
+صور المنتجات **لم تُرفع بعد** — جدول `product_images` فارغ، والموقع يعرض
+حالياً placeholder بالهوية (خلفية خضراء/كريمية + أيقونة برطمان SVG) بدل الصور.
+لرفع الصور الحقيقية:
+
+1. في Supabase Dashboard → Storage → bucket `product-images` → Upload:
+   ارفع صور المنتج بصيغة WebP أو JPG، وسمِّ الملفات بهذا النمط:
+   `products/<slug>-<n>.jpg` — مثال: `products/sidr-1.jpg`، `products/sidr-2.jpg`.
+2. في Table Editor → جدول `product_images`: أضف صفاً لكل صورة:
+   `product_id` (المنتج)، و`storage_path` (مثال: `products/sidr-1.jpg`)،
+   و`alt_ar` (وصف الصورة)، و`sort_order`، و`is_primary=true` للصورة الرئيسية.
+3. استخدم الصور الحقيقية للمنتجات فقط — لا صور مولّدة ولا صور من الإنترنت.
+   صور المنتجات الأصلية: انظر `mawasem_dec_designs/products_catalog_2026-12-07.md`
+   (21 صورة، 17 صنفاً) في مساحة العمل.
+4. لا حاجة لإعادة النشر — بطاقة المنتج تعرض الصورة الرئيسية تلقائياً
+   متى وُجدت، وإلا تستمر في عرض الـ placeholder.
+
 ## الهوية
 
 انظر `DESIGN.md` (التوكنات الموثقة) و`taste/mawasem/index.html` (لوحة الذوق).
