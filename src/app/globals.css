@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/*
+ * Mawasem El Khairat — theme tokens (see DESIGN.md).
+ * Documented brand constants: green #3F8F52, gold #F2A93C.
+ * Deep green and cream are read by eye from the logo (≈); see DESIGN.md.
+ */
+@theme {
+  --color-brand-green: #3f8f52;
+  --color-brand-gold: #f2a93c;
+  --color-brand-deep: #14532d; /* ≈ eyed from logo calligraphy/ribbon */
+  --color-brand-cream: #f7f9ec; /* ≈ eyed from logo background */
+  --color-brand-ink: #1c2b1f;
+  --font-sans: var(--font-cairo), var(--font-tajawal), ui-sans-serif,
+    system-ui, sans-serif;
+}
+
+body {
+  background-color: #ffffff;
+  color: var(--color-brand-ink);
+  font-family: var(--font-sans);
+}

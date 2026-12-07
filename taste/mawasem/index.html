@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Mawasem El Khairat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root { --canvas: #efefed; --canvas-ink: #6b6b68; }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go.
+     Documented brand constants: #3F8F52 green, #F2A93C gold. Values marked ≈ were read
+     by eye from the logo (no Chrome measurement available); confirm before making them tokens. */
+  :root {
+    --taste-ground: #f7f9ec; /* ≈ cream, logo background */
+    --taste-ink: #14532d; /* ≈ deep green, logo calligraphy */
+    --taste-ink-soft: #3f8f52; /* brand green */
+    --taste-line: rgba(20, 83, 45, .15);
+    --taste-accent: #f2a93c; /* brand gold */
+    --taste-sans: Cairo, Tajawal, system-ui, sans-serif;
+    --taste-radius: 12px;
+    --taste-ease: cubic-bezier(.2,.8,.2,1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Mawasem El Khairat
+Source:   logo_new.jpg (the brand logo, 1536×1024) + product labels, 7 Dec 2026
+          source.jpg is the reference: not committed (see .gitignore), remove it before sharing.
+Feels:    warm Egyptian family home; deep leaf green, one gold accent, cream light, no fuss
+Rules:    - Headline Cairo 800 at 40/48 (30/38 on mobile), tracking 0; body Cairo 400 at 17/28
+          - Ink deep green ≈#14532D on cream ≈#F7F9EC; brand green #3F8F52 for secondary text only
+          - Gold #F2A93C is the one accent per view: a 4px swoosh ≈80% of the headline width, or one button
+          - Radius 12px on cards, 999px on pills and buttons; hairlines 1px green at 15% opacity
+          - Hover: colour only, 150ms ease-out; nothing moves more than 2px
+Swaps:    logo calligraphy is custom lettering → Cairo for all site text; no font files copied
+Avoid:    gradients in UI, purple or multicolour, olive photos, invented prices, weights above 800
+-->
+
+<!-- Source: the logo, whole, once. Nothing else on the canvas uses it. -->
+<template id="source" data-name="Source · brand logo" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); }
+    img { display: block; width: 100%; height: auto; }
+    .cap { padding: 10px 16px 14px; font: 12px/18px var(--taste-sans); color: var(--taste-ink-soft); }
+  </style>
+  <img src="source.jpg" alt="Mawasem El Khairat logo: green Arabic calligraphy, gold مواسم, wheat and leaves, ribbon reading ثقة وأصالة — Trust &amp; Authenticity">
+  <div class="cap">logo_new.jpg · 1536×1024 · the reference only — no other piece crops or reuses it</div>
+</template>
+
+<!-- Palette: one strip, each band as wide as its share; below, a key per colour. -->
+<template id="palette" data-name="Palette · cream, deep green, brand green, gold" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; border-radius: 10px; overflow: hidden; outline: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 14px; height: 14px; border-radius: 4px; margin-bottom: 8px; outline: 1px solid var(--taste-line); }
+    .role { color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:58;background:#f7f9ec"></div><div style="flex:20;background:#14532d"></div><div style="flex:14;background:#3f8f52"></div><div style="flex:8;background:#f2a93c"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#f7f9ec"></i>#F7F9EC ≈<div class="role">ground · cream, ≈58%</div></div>
+      <div><i style="background:#14532d"></i>#14532D ≈<div class="role">ink · headlines, ribbon, ≈20%</div></div>
+      <div><i style="background:#3f8f52"></i>#3F8F52<div class="role">brand green · secondary text, ≈14%</div></div>
+      <div><i style="background:#f2a93c"></i>#F2A93C<div class="role">brand gold · one accent, ≈8%</div></div>
+    </div>
+  </div>
+</template>
+
+<!-- Fonts: a specimen per family, set in the face, with each weight in use and what it is for. -->
+<template id="fonts" data-name="Fonts · Cairo" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; }
+    .aa { font-size: 120px; line-height: .8; font-weight: 800; }
+    .set { font-size: 15px; line-height: 26px; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { margin-top: 22px; border-top: 1px solid var(--taste-line); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 22px; }
+    .weights span { font-size: 12px; font-weight: 400; color: var(--taste-ink-soft); }
+    .name { margin-top: 14px; font-size: 13px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="aa">Aa ع</div>
+    <div class="set">أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن هـ و ي · ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+    <div class="weights">
+      <div style="font-weight:400">مواسم الخيرات <span>400 · body</span></div>
+      <div style="font-weight:700">مواسم الخيرات <span>700 · headings</span></div>
+      <div style="font-weight:800">مواسم الخيرات <span>800 · hero headline</span></div>
+    </div>
+    <div class="name">Cairo · Google Fonts · fallback Tajawal, then system sans</div>
+  </div>
+</template>
+
+<!-- Type scale: every text style in use, largest first, each a line of real copy at its real size. -->
+<template id="type-scale" data-name="Type scale · headline, body, small" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; display: grid; gap: 18px; }
+    .row { border-bottom: 1px solid var(--taste-line); padding-bottom: 16px; }
+    .row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .lab { font-size: 12px; color: var(--taste-ink-soft); margin-bottom: 6px; }
+  </style>
+  <div class="card">
+    <div class="row"><div class="lab">hero headline · 800 · 40/48</div><div style="font-size:40px;line-height:48px;font-weight:800">كل بيت له حكاية مع مواسم الخيرات</div></div>
+    <div class="row"><div class="lab">section heading · 700 · 28/36</div><div style="font-size:28px;line-height:36px;font-weight:700">لماذا مواسم الخيرات؟</div></div>
+    <div class="row"><div class="lab">body · 400 · 17/28</div><div style="font-size:17px;line-height:28px">منتجات غذائية طبيعية بمنهج علمي وفقاً للتحاليل المعملية بالمراكز المتخصصة.</div></div>
+    <div class="row"><div class="lab">small · 400 · 13/20</div><div style="font-size:13px;line-height:20px;color:var(--taste-ink-soft)">عزبة النخل، القاهرة، مصر 11761</div></div>
+  </div>
+</template>
+
+<!-- Signature: the green ribbon + gold swoosh + headline, rebuilt in CSS/SVG (no logo crop). -->
+<template id="signature" data-name="Signature · ribbon, swoosh and headline" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 40px 36px 36px; text-align: center; }
+    h1 { font-size: 40px; line-height: 48px; font-weight: 800; margin: 0; }
+    .swoosh { display: block; margin: 10px auto 0; width: 80%; height: 10px; }
+    .ribbon { display: inline-block; margin-top: 22px; background: var(--taste-ink); color: #fff; font-size: 22px; font-weight: 700; line-height: 1; padding: 12px 28px; border-radius: 999px; }
+    .ribbon small { font-size: 14px; font-weight: 400; opacity: .85; }
+    .leaf { display: block; margin: 0 auto 14px; }
+  </style>
+  <div class="card">
+    <svg class="leaf" width="72" height="48" viewBox="0 0 72 48" aria-hidden="true">
+      <path d="M36 46 C36 28 30 12 10 4 C26 10 34 24 36 46 Z" fill="#3f8f52"/>
+      <path d="M36 46 C36 28 42 12 62 4 C46 10 38 24 36 46 Z" fill="#3f8f52"/>
+      <path d="M36 46 C34 30 34 18 36 2 C38 18 38 30 36 46 Z" fill="#14532d"/>
+    </svg>
+    <h1>كل بيت له حكاية<br>مع مواسم الخيرات</h1>
+    <svg class="swoosh" viewBox="0 0 400 10" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M4 8 Q 200 -4 396 6" stroke="#f2a93c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="ribbon">ثقة وأصالة <small>· Trust &amp; Authenticity</small></div>
+  </div>
+</template>
+
+<!-- Button: primary gold and secondary green, rest / hover / press / focus. -->
+<template id="button" data-name="Button · primary gold, secondary green" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 32px; display: grid; gap: 16px; justify-items: start; }
+    .btn { font: 600 16px/1 var(--taste-sans); padding: 14px 24px; border-radius: 999px; border: 0; cursor: pointer; transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease); }
+    .btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .primary { background: var(--taste-accent); color: var(--taste-ink); }
+    .primary:hover { background: #e09a2e; }
+    .primary:active { background: #cf8d24; }
+    .secondary { background: transparent; color: var(--taste-ink); outline: 1px solid var(--taste-ink-soft); }
+    .secondary:hover { background: var(--taste-ink-soft); color: #fff; }
+    .lab { font-size: 12px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div><button class="btn primary" type="button">اطلب عبر واتساب</button> <span class="lab">primary · gold · rest</span></div>
+    <div><button class="btn primary" type="button" style="background:#e09a2e">اطلب عبر واتساب</button> <span class="lab">hover</span></div>
+    <div><button class="btn secondary" type="button">اعرف المزيد</button> <span class="lab">secondary · green outline · rest</span></div>
+    <div><button class="btn secondary" type="button" style="background:var(--taste-ink-soft);color:#fff">اعرف المزيد</button> <span class="lab">hover</span></div>
+  </div>
+</template>
+
+<!-- Product card: a honey jar drawn in flat CSS (no photo), green label, size chips. -->
+<template id="product-card" data-name="Card · honey jar, drawn" data-w="520">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { margin: 28px; background: #fff; border: 1px solid var(--taste-line); border-radius: var(--taste-radius); overflow: hidden; }
+    .jar { background: var(--taste-ground); padding: 28px 0 20px; display: grid; justify-items: center; }
+    .jarbody { width: 120px; }
+    .lid { width: 72px; height: 18px; background: var(--taste-ink-soft); border-radius: 6px 6px 0 0; margin: 0 auto; }
+    .glass { width: 120px; height: 140px; background: var(--taste-accent); border-radius: 18px 18px 24px 24px; display: grid; place-items: center; }
+    .label { width: 96px; background: var(--taste-ink); color: #fff; text-align: center; border-radius: 8px; padding: 10px 4px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+    .label small { display: block; font-size: 10px; font-weight: 400; opacity: .85; }
+    .body { padding: 16px 20px 20px; }
+    .body h3 { margin: 0; font-size: 20px; font-weight: 700; }
+    .chips { display: flex; gap: 8px; margin-top: 12px; }
+    .chips span { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--taste-line); }
+    .chips span.on { background: var(--taste-ink-soft); color: #fff; border-color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="jar"><div class="jarbody"><div class="lid"></div><div class="glass"><div class="label">مواسم الخيرات<small>100% طبيعي</small></div></div></div></div>
+    <div class="body">
+      <h3>عسل طبيعي</h3>
+      <div class="chips"><span>250 جم</span><span class="on">450 جم</span><span>920 جم</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- Application: the taste on a WhatsApp order card — a site element the source does not have. -->
+<template id="application" data-name="Application · WhatsApp order card" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { margin: 28px; background: #fff; border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 24px; }
+    .card h3 { margin: 0 0 4px; font-size: 22px; font-weight: 700; }
+    .card p { margin: 0 0 16px; font-size: 15px; line-height: 24px; color: var(--taste-ink-soft); }
+    .sizes { display: flex; gap: 8px; margin-bottom: 18px; }
+    .sizes button { font: 600 14px/1 var(--taste-sans); padding: 10px 16px; border-radius: 999px; border: 1px solid var(--taste-line); background: #fff; color: var(--taste-ink); cursor: pointer; }
+    .sizes button[aria-pressed="true"] { background: var(--taste-ink-soft); color: #fff; border-color: var(--taste-ink-soft); }
+    .sizes button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .cta { display: inline-block; font: 700 16px/1 var(--taste-sans); padding: 14px 24px; border-radius: 999px; background: var(--taste-accent); color: var(--taste-ink); text-decoration: none; }
+    .note { margin-top: 14px; font-size: 12px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <h3>اطلب عبر واتساب</h3>
+    <p>اختر الحجم، وستصلك رسالة جاهزة فيها اسم المنتج والحجم والسعر ورابط الصفحة.</p>
+    <div class="sizes">
+      <button type="button" aria-pressed="false">250 جم</button>
+      <button type="button" aria-pressed="true">450 جم</button>
+      <button type="button" aria-pressed="false">920 جم</button>
+    </div>
+    <a class="cta" href="#">اطلب عبر واتساب ←</a>
+    <div class="note">بلا سعر موثّق = زر «اسأل عن السعر عبر واتساب» وبلا سعر في JSON-LD.</div>
+  </div>
+</template>
+</body>
+</html>
