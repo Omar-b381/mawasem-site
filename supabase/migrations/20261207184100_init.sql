@@ -164,6 +164,25 @@ create policy "admin reads contact messages"
 create policy "admin writes site settings"
   on public.site_settings for all to authenticated using (true) with check (true);
 
+-- ============ Grants (RLS policies alone are not enough for PostgREST) ============
+
+grant select on public.categories to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant select on public.product_variants to anon, authenticated;
+grant select on public.product_images to anon, authenticated;
+grant select on public.certificates to anon, authenticated;
+grant select on public.faqs to anon, authenticated;
+grant select on public.site_settings to anon, authenticated;
+grant insert on public.contact_messages to anon, authenticated;
+grant select, insert, update, delete on public.categories to authenticated;
+grant select, insert, update, delete on public.products to authenticated;
+grant select, insert, update, delete on public.product_variants to authenticated;
+grant select, insert, update, delete on public.product_images to authenticated;
+grant select, insert, update, delete on public.certificates to authenticated;
+grant select, insert, update, delete on public.faqs to authenticated;
+grant select, insert, update, delete on public.contact_messages to authenticated;
+grant select, insert, update, delete on public.site_settings to authenticated;
+
 -- ============ Storage: public-read bucket for product images ============
 
 insert into storage.buckets (id, name, public)
